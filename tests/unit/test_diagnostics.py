@@ -154,3 +154,12 @@ def test_rclone_check_warns_and_fix_plan_when_rclone_missing(
     entry = next(e for e in diagnostics.fix_plan(report) if e["code"] == "RCLONE")
     assert "https://rclone.org/install/" in entry["commands"]
     assert any("--protocol webdav" in command for command in entry["commands"])
+
+
+def test_rclone_check_warns_when_lookup_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken_which(name: str) -> None:
+        raise AttributeError("NeedCurrentDirectoryForExePath")
+
+    monkeypatch.setattr(diagnostics.shutil, "which", broken_which)
+    check = next(c for c in local_report(".")["checks"] if c["code"] == "RCLONE")
+    assert check["status"] == "warning"

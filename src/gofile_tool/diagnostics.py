@@ -148,7 +148,10 @@ def local_report(
     # `serve --mount` shells out to rclone; report its absence here, where the
     # operator is already looking, instead of at mount time. `which` only:
     # never run rclone, so the report stays offline.
-    rclone_path = shutil.which("rclone")
+    try:
+        rclone_path = shutil.which("rclone")
+    except Exception:  # noqa: BLE001  # a failed lookup must degrade to a warning, not crash
+        rclone_path = None
     checks.append(
         {
             "code": "RCLONE",
