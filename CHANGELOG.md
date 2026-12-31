@@ -19,6 +19,14 @@ The `0.2.3 beta thử nghiệm 1`–`5` entries are the experimental betas that 
   The lookup is `shutil.which` only, so the report stays offline and never runs rclone. This surfaces a missing
   `serve --mount` dependency during diagnostics instead of at mount time (#202).
 
+### Fixed
+
+- **Frontend commands name `--lang` when they refuse it:** `check`, `queue`, `profile`, `skill`, `plugin`,
+  `commands`, and `examples` have their own parsers, so `gft check --lang vi` used to fail with an argparse
+  message about the positional action. It now returns `INVALID_INPUT` with exit `2`, the message
+  `gft check does not accept --lang.` (translated for `--lang vi`), and `gft help check` as `error.suggestion`
+  — for `gft check --lang vi` and for the global spelling `gft --lang vi check` alike (#207).
+
 ## 0.2.8 — 2026-12-31
 
 Published `2026-12-31`: tag `v0.2.8`, the PyPI artifact (Trusted Publishing) and the container
