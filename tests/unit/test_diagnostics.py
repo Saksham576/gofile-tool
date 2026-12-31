@@ -132,3 +132,25 @@ def test_doctor_local_fix_plan_reports_the_plan(tmp_path: Path) -> None:
     assert isinstance(plan, list)
     for entry in plan:
         assert entry["code"] and isinstance(entry["commands"], list)
+
+
+def test_rclone_check_ok_when_rclone_on_path(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        diagnostics.shutil, "which", lambda name: "/usr/bin/rclone" if name == "rclone" else None
+    )
+    check = next(c for c in local_report(".")["checks"] if c["code"] == "RCLONE")
+    assert check["status"] == "ok"
+    assert "/usr/bin/rclone" in check["remediation"]
+
+
+def test_rclone_check_warns_and_fix_plan_when_rclone_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(diagnostics.shutil, "which", lambda name: None)
+    report = local_report(".")
+    check = next(c for c in report["checks"] if c["code"] == "RCLONE")
+    assert check["status"] == "warning"
+    assert "rclone.org/install" in check["remediation"]
+    entry = next(e for e in diagnostics.fix_plan(report) if e["code"] == "RCLONE")
+    assert "https://rclone.org/install/" in entry["commands"]
+    assert any("--protocol webdav" in command for command in entry["commands"])

@@ -13,6 +13,10 @@ The `0.2.3 beta thử nghiệm 1`–`5` entries are the experimental betas that 
 
 ### Added
 
+- **`gft doctor --local` reports an `RCLONE` check:** `ok` with the resolved path when `rclone` is on `PATH`,
+  `warning` with the install link and the WebDAV fallback when it is not, and a matching `doctor --local --fix-plan`
+  entry. The lookup is `shutil.which` only, so the report stays offline and never runs rclone. This surfaces a missing
+  `serve --mount` dependency during diagnostics instead of at mount time (#202).
 - **`gft serve --mount DIR`:** the local gateway can now appear as a local directory. `--mount` runs the WebDAV gateway in
   a background thread and executes `rclone mount :webdav: DIR --webdav-url <endpoint>/ --vfs-cache-mode writes` in the
   foreground, then shuts the gateway down when rclone exits and reports `rclone_exit`. The design choice is deliberate:

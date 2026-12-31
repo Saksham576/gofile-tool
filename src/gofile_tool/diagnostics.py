@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import shutil
 import sys
 import uuid
 from pathlib import Path
@@ -67,6 +68,10 @@ FIX_COMMANDS: dict[str, tuple[str, ...]] = {
     "TOKEN_PROVIDER": (
         "python -m pip install --upgrade 'gofile-tool[quickjs]'",
         "gft env --json",
+    ),
+    "RCLONE": (
+        "https://rclone.org/install/",
+        "gft serve CONTENT_ID --protocol webdav",
     ),
 }
 
@@ -137,6 +142,22 @@ def local_report(
             "remediation": (
                 "Install the embedded engine with pip install 'gofile-tool[quickjs]' "
                 "(or pass --auth-mode browser) before the first transfer needs a website token."
+            ),
+        }
+    )
+    # `serve --mount` shells out to rclone; report its absence here, where the
+    # operator is already looking, instead of at mount time. `which` only:
+    # never run rclone, so the report stays offline.
+    rclone_path = shutil.which("rclone")
+    checks.append(
+        {
+            "code": "RCLONE",
+            "status": "ok" if rclone_path else "warning",
+            "remediation": (
+                f"rclone found at {rclone_path}; `gft serve --mount` can use it."
+                if rclone_path
+                else "Install rclone (https://rclone.org/install/) for `gft serve --mount`, "
+                "or use `gft serve --protocol webdav` with any WebDAV client."
             ),
         }
     )

@@ -58,3 +58,5 @@ rclone copy ./local gfile-dav:
 - `--auth-mode quickjs|browser|api` quyết định gateway tự xác thực với Gofile thế nào; xem [hướng dẫn xử lý sự cố](troubleshooting.md), mục 3.
 
 Chọn backend chính thức (hướng 1) cho truy cập file hằng ngày; chọn `gft serve` (hướng 2) khi bạn cần engine sync của rclone với các dịch vụ cloud khác.
+
+- Chưa chắc rclone đã cài? `gft doctor --local --json` báo kiểm tra `RCLONE`: `ok` kèm đường dẫn tìm được khi `rclone` có trên `PATH`, `warning` kèm link cài đặt khi không có. Nó chỉ tra binary, không bao giờ chạy nó.

@@ -16,7 +16,8 @@ from gofile_tool.diagnostics import export_report, local_report
 )
 def test_safe_allowlist(tmp_path, proxy):
     report = local_report(str(tmp_path), proxy=proxy)
-    assert all(c["status"] == "ok" for c in report["checks"])
+    # RCLONE depends on whether the host has rclone installed (issue #202).
+    assert all(c["status"] == "ok" for c in report["checks"] if c["code"] != "RCLONE")
     assert "SECRET" not in json.dumps(report)
     assert str(tmp_path) not in json.dumps(report)
     assert report["network_access"] is report["credential_access"] is report["telemetry"] is False
@@ -41,7 +42,7 @@ def test_bad_proxy_never_echoed(tmp_path, proxy):
         for c in report["checks"]
         # Engine health and platform support are independent of the proxy under test
         # (PR #101, then PLATFORM_SUPPORT in #94 phase 0).
-        if c["code"] not in ("TOKEN_PROVIDER", "PLATFORM_SUPPORT")
+        if c["code"] not in ("TOKEN_PROVIDER", "PLATFORM_SUPPORT", "RCLONE")
     )
     assert "SECRET" not in json.dumps(report)
 
