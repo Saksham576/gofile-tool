@@ -12,13 +12,19 @@
 [![CI](https://github.com/ifprogod/gofile-tool/actions/workflows/tests.yml/badge.svg)](https://github.com/ifprogod/gofile-tool/actions/workflows/tests.yml)
 [![Docker validation](https://github.com/ifprogod/gofile-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/ifprogod/gofile-tool/actions/workflows/ci.yml)
 
-![Bản ghi thật của gft 0.2.7: upload lên gofile.io, tải về có kiểm chứng và xuất JSON cho agent](https://raw.githubusercontent.com/ifprogod/gofile-tool/main/docs/assets/quickstart.gif)
+![Bản ghi thật của gft 0.2.8: upload lên gofile.io, tải về có kiểm chứng và xuất JSON cho agent](https://raw.githubusercontent.com/ifprogod/gofile-tool/main/docs/assets/quickstart.gif)
 
-**Phiên bản tài liệu: `0.2.7` · Beta · Python ≥3.11 · Apache-2.0**
+**Phiên bản tài liệu: `0.2.8` · Beta · Python ≥3.11 · Apache-2.0**
 
 **English summary.** Unofficial high-throughput CLI, Python SDK and MCP server for Gofile.io: verified downloads and uploads (size and MD5), resumable journals, AES-256-GCM encrypted archives, deduplicated FastCDC backups, and a local HTTP 206 / WebDAV / S3 gateway. Install with `python -m pip install 'gofile-tool[quickjs,crypto,mcp]'`, then run `gft --help`. The documentation below is in Vietnamese; the source distribution also ships an English README, the CLI reference, the changelog, and the security policy.
 
 CLI tốc độ cao, Python SDK v3 (`Gofile` & `AsyncGofile` HTTP/2), cổng giao thức cục bộ (`gft serve` HTTP 206 / WebDAV / S3), kho sao lưu chống trùng FastCDC (`gft repo`), MCP v2 server (`gft-mcp`) và Agent Skill tích hợp sẵn (`gft skill`) không chính thức cho Gofile.io. Công cụ phục vụ tải xuống, upload, đồng bộ, đóng gói mã hóa, truyền qua UNIX pipe, chống trùng và quản lý nội dung **bạn sở hữu hoặc được phép truy cập**; không vượt quyền private, password, Premium hoặc hạn mức dịch vụ.
+
+## Điểm mới trong `0.2.8` (chưa phát hành trên PyPI)
+
+- **`gft serve --mount DIR`:** gateway WebDAV cục bộ giờ hiện ra như một thư mục. Lệnh chạy gateway ở luồng nền và `rclone mount :webdav: DIR --webdav-url <endpoint>/ --vfs-cache-mode writes` ở foreground, rclone thoát thì gateway tắt theo và envelope trả `rclone_exit`. Thiết kế có chủ đích: Gofile trả link tải có chữ ký và hết hạn, không có rename hay ghi ngẫu nhiên, nên một filesystem tự viết sẽ phải bịa semantics POSIX, còn tầng VFS của rclone đã mô hình hoá đúng thứ tồn tại. Từ chối rõ ràng: `MOUNT_UNAVAILABLE` khi thiếu `rclone`, `INVALID_INPUT` cho protocol khác `webdav` / thư mục tương đối / kết hợp `--serve-requests`, `UNSAFE_PATH` cho symlink hoặc thư mục không tồn tại. `--rclone-arg` thêm cờ cho rclone, `--dry-run` in đúng argv kèm `rclone_path`.
+- **Cổng đang bận được báo đúng là xung đột cổng:** `gft serve`, `gft webui` và `gft mcp` bind một cổng đã có tiến trình giữ trước đây trả `FILESYSTEM_ERROR: Filesystem operation failed: Address already in use` kèm lời khuyên "kiểm tra dung lượng trống" — sai cả mã lẫn cách sửa. Giờ trả `INVALID_INPUT` với `Address already in use: … pass --port 0 for an ephemeral port …` (EN + VI).
+- **Tài liệu và đóng góp:** hướng dẫn rclone có thêm mục 3 cho `--mount`, `CONTRIBUTING.md` phân tầng việc cần làm theo ba mức (starter / intermediate / advanced) kèm nhãn tương ứng trên issue, và 12 issue mới được mở có tiêu chí nghiệm thu cụ thể.
 
 ## Điểm mới trong `0.2.7` (2026-12-29)
 

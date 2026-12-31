@@ -1,10 +1,34 @@
-# Migration guide (`0.1.0` → `0.2.7`)
+# Migration guide (`0.1.0` → `0.2.8`)
 
 ## Compatibility change in `0.2.5`
 
 Version `0.2.5` raises the project-wide minimum from Python 3.9 to Python 3.11 and moves the optional MCP integration from SDK 2.3.x to 2.4.x. Python 3.9 and 3.10 environments must stay on the previous compatible release; this is a breaking support-policy change, not a transparent dependency-only update. The complete MCP suite passed against SDK 2.4.0; the full test suite also passed on Linux/Python 3.11, 3.12, 3.13, and 3.14, and `tools/dev.py check` passed on Python 3.13 with 100% statement/branch coverage. Local wheel/sdist builds, archive hygiene, `twine check`, two-build normalized parity, clean-wheel smoke tests, CycloneDX SBOM generation, and checksum verification passed. Provenance, SBOM, and SHA-256 checksums ship with the `v0.2.5` GitHub Release, and publication goes through PyPI Trusted Publishing.
 
 ---
+
+## `0.2.7` → `0.2.8`
+
+No compatibility change for existing scripts: `0.2.8` adds one opt-in flag pair and fixes one error
+classification. Nothing you run today changes meaning.
+
+New surface:
+
+- `gft serve CONTENT_ID --protocol webdav --mount DIR` — mounts the local WebDAV gateway through `rclone mount`
+  and stays in the foreground until rclone exits. It requires `rclone` on `PATH` (`MOUNT_UNAVAILABLE` otherwise),
+  `--protocol webdav`, an existing absolute directory that is not a symlink, and it cannot be combined with
+  `--serve-requests`. `--rclone-arg` appends flags to the rclone argv; `--dry-run` prints that argv plus
+  `rclone_path` and mounts nothing.
+- `--dry-run` is now accepted for `serve --mount` (it was refused for every `serve` form before). The shared
+  rejection message names the new spelling: `--dry-run requires upload, download, batch, sync, pack-heal, or
+  serve --mount`.
+
+Behaviour change to know about:
+
+- A local port that is already taken now returns `INVALID_INPUT` with `Address already in use: another process
+  holds that port; pass --port 0 for an ephemeral port or choose a free port`, instead of
+  `FILESYSTEM_ERROR: Filesystem operation failed: Address already in use`. If you matched on the old code for
+  `gft serve` / `gft webui` / `gft mcp` bind failures, match on `INVALID_INPUT` and the message, or simply pass
+  `--port 0`. Exit code is `2` in both cases.
 
 ## `0.2.6` → `0.2.7`
 

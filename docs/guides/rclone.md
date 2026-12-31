@@ -6,6 +6,7 @@ Two tools, two directions — pick the one that matches your workflow:
 | --- | --- |
 | rclone's official Gofile backend | You live in rclone and want Gofile as one more remote (copy, sync, mount) |
 | `gft serve` as an rclone WebDAV / S3 endpoint | You want to sync Gofile content with other rclone services without downloading it first |
+| `gft serve --mount DIR` | You just want the content to appear as a local directory and can install `rclone` |
 
 ## 1. rclone's official Gofile backend
 
@@ -57,4 +58,43 @@ rclone copy ./local gfile-dav:
 - The gateway is a local process, not a daemon: keep it running for the duration of the rclone job.
 - `--auth-mode quickjs|browser|api` controls how the gateway itself authenticates to Gofile; see the [troubleshooting guide](troubleshooting.md), section 3.
 
-Pick the official backend (direction 1) for day-to-day file access; pick `gft serve` (direction 2) when you need rclone's sync engine against other cloud services.
+## 3. `gft serve --mount`: one command when you just want a directory
+
+`0.2.8` added `--mount DIR` to `gft serve`: it starts the WebDAV gateway, mounts it with rclone, and stays in the
+foreground until rclone exits — the two-terminal setup of §2 in a single command.
+
+```bash
+# Mount owned content at /mnt/gofile, then use it like any directory:
+gft serve CONTENT_ID --protocol webdav --mount /mnt/gofile --token-file ./acc1.token --auth-mode quickjs
+
+# See exactly which rclone command would run, without mounting anything:
+gft serve CONTENT_ID --protocol webdav --mount /mnt/gofile --dry-run --json
+
+# Pass rclone flags through (repeatable):
+gft serve CONTENT_ID --protocol webdav --mount /mnt/gofile \
+  --rclone-arg=--dir-cache-time=30s --rclone-arg=--vfs-cache-max-size=2G
+```
+
+The argv it runs is fixed and checkable:
+
+```
+rclone mount :webdav: /mnt/gofile --webdav-url http://127.0.0.1:<port>/ --vfs-cache-mode writes [--rclone-arg …]
+```
+
+| Situation | What happens |
+| --- | --- |
+| `rclone` is not installed | `MOUNT_UNAVAILABLE` before anything is mounted; `--dry-run` still prints the argv and reports `rclone_path: null` |
+| `--protocol http` or `s3`, a relative directory, or `--serve-requests` | `INVALID_INPUT` |
+| the directory is a symlink or does not exist | `UNSAFE_PATH` |
+| rclone exits | the gateway shuts down, and the envelope reports `rclone_exit` (non-zero is `ok: false`) |
+
+- Why this is a wrapper and not a filesystem of its own: Gofile hands out signed, expiring download links and has
+  no rename or random write, so a POSIX filesystem would have to fake semantics that rclone's VFS layer already
+  models honestly. The mount inherits rclone's caching rules — reads are range requests, writes go through
+  `--vfs-cache-mode writes`.
+- `--mount` needs `--protocol webdav`; use §2 (`--protocol s3`) when you specifically want an S3 endpoint.
+- Verified in this repository: the refusal codes and the dry-run argv are covered by tests
+  (`tests/unit/cli/test_command_handlers.py`), and the mount path is exercised against a fake rclone. A real
+  rclone mount in CI is still open — tracked in issue #206.
+
+Pick the official backend (direction 1) for day-to-day file access; pick `gft serve` (direction 2) when you need rclone's sync engine against other cloud services; pick `--mount` (direction 3) when you want the content to look like a local directory without writing `rclone config` yourself.

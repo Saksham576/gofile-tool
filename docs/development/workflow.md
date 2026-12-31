@@ -1,4 +1,4 @@
-# Developer workflow (`0.2.7`)
+# Developer workflow (`0.2.8`)
 
 Work inside an isolated virtual environment from the `gofile-tool` checkout root. Every command below is offline unless it says otherwise.
 

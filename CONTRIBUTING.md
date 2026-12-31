@@ -4,7 +4,7 @@ Work from the repository root (`gofile-tool`). The PyPI distribution is `gofile-
 
 By participating in this project you agree to abide by the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately as described in [SECURITY.md](SECURITY.md), never in a public issue.
 
-## 1. Environment Setup & Quality Gate (`0.2.7` preparation)
+## 1. Environment Setup & Quality Gate (`0.2.8` preparation)
 
 1. Create an isolated Python virtual environment and install all development + optional extras:
    ```bash
@@ -80,6 +80,17 @@ The bare `<login>@users.noreply.github.com` form is the legacy noreply address: 
   issues are disabled. Search first — duplicates are closed with a link.
 - Issues labelled `good first issue` are scoped so that a newcomer can finish them in one pull request; each one lists
   its acceptance criteria.
+- **Difficulty labels** split the backlog so you can pick the size you want without reading every issue:
+  - [`difficulty: starter`](https://github.com/ifprogod/gofile-tool/labels/difficulty%3A%20starter) — one file or one doc
+    pair, no design decision, reviewed within a day. Usually also `good first issue`.
+  - [`difficulty: intermediate`](https://github.com/ifprogod/gofile-tool/labels/difficulty%3A%20intermediate) — one
+    subsystem (CLI parser, a gateway, the i18n catalogue, a workflow file); expect to read a few modules and add tests.
+  - [`difficulty: advanced`](https://github.com/ifprogod/gofile-tool/labels/difficulty%3A%20advanced) — new public
+    surface or security design (a file format, an MCP approval primitive, Windows write paths). Comment on the issue
+    with your design before writing code; several of these are tracked as epics and will split into starter-sized PRs.
+- Not sure where to start? Pick anything labelled `good first issue` **and** `difficulty: starter`; the issue body always
+  names the files to touch, the test to extend, and the command that proves the change
+  (`python tools/dev.py check`, or the narrower `python -m pytest tests/unit/… -q`).
 - Pull requests are reviewed after the issue triage queue; please keep one logical change per pull request.
 - **Security reports are handled separately** through the private channel in [SECURITY.md](SECURITY.md) (acknowledgement
   within 7 days) and must never be filed as a public issue.
