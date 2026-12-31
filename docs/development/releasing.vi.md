@@ -1,13 +1,13 @@
-# Quy trình phát hành (`0.2.7`)
+# Quy trình phát hành (`0.2.8`)
 
 Làm theo checklist này để xác minh, build, chuẩn hóa và xuất bản một bản phát hành `gofile-tool`. Bước 1–3 xác minh và build; việc xuất bản diễn ra ở bước 4 qua workflow `Release`.
 
 ## 1. Đóng băng nguồn, phiên bản và artifact đồng bộ
 
-1. Xác nhận mọi file mang phiên bản khớp phiên bản đích PEP 440 (`0.2.7`):
+1. Xác nhận mọi file mang phiên bản khớp phiên bản đích PEP 440 (`0.2.8`):
    - `pyproject.toml` (`version`)
    - `src/gofile_tool/__init__.py` (`__version__`)
-   - heading phát hành đầu tiên của `CHANGELOG.md` (`## 0.2.7 — …`); một mục
+   - heading phát hành đầu tiên của `CHANGELOG.md` (`## 0.2.8 — …`); một mục
      `## X.Y.Z — Unreleased` có thể nằm phía trên, và commit phát hành đổi nó thành
      heading kèm ngày
    - `README.md` và `README.vi.md`

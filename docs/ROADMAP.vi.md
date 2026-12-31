@@ -53,6 +53,24 @@ Toàn bộ dưới đây đã merge vào `main` sau `0.2.5` và phát hành tron
   scanner cặp EN/VI trong `tools/dev.py check`, journal chỉ-thuộc-chủ, dòng output
   `resumed:`, và lần đồng bộ tài liệu đầy đủ.
 
+### Chưa phát hành trên `main` sau `0.2.7` (đang chuẩn bị `0.2.8`)
+
+Không mục nào dưới đây đã phát hành: `0.2.7` vẫn là bản PyPI gần nhất, và phần này ghi lại những gì dòng `0.2.8`
+đã có. Không tuyên bố ngày phát hành.
+
+- **`gft serve --mount DIR` (#199):** gateway WebDAV cục bộ có thể được mount thành thư mục qua `rclone mount`,
+  kèm `--rclone-arg` cho cờ bổ sung và `--dry-run` in đúng argv. Cố ý là wrapper trên rclone chứ không viết FUSE
+  trong repo: Gofile trả link có chữ ký và hết hạn, không có rename hay ghi ngẫu nhiên, nên một filesystem POSIX
+  sẽ phải bịa semantics. Từ chối: `MOUNT_UNAVAILABLE` (thiếu rclone), `INVALID_INPUT` (protocol khác webdav, thư
+  mục tương đối, hoặc kết hợp `--serve-requests`), `UNSAFE_PATH` (symlink hoặc thư mục không tồn tại).
+- **Ánh xạ cổng đang bận (#200):** cổng bị chiếm giờ trả `INVALID_INPUT` kèm message hành động được, thay cho
+  `FILESYSTEM_ERROR` cùng lời khuyên filesystem; `--port 0` được nêu là cách sửa.
+- **Tài liệu:** mục 3 của hướng dẫn rclone mô tả `--mount` ở cả hai ngôn ngữ, hướng dẫn di chuyển có mục
+  `0.2.7` → `0.2.8`, hướng dẫn xử lý sự cố ghi lại hành vi cổng bận.
+- **Phân tầng đóng góp:** `CONTRIBUTING.md` §5 giải thích các nhãn `difficulty: starter` / `intermediate` /
+  `advanced`, và backlog có thêm mười hai issue mới kèm tiêu chí nghiệm thu (#201–#212): ba starter, sáu
+  intermediate, ba advanced, gồm workflow DSL (#208) và primitive approval cho MCP (#209).
+
 ### Có trong `0.2.7` (2026-12-29)
 
 Các commit này đã được phát hành ngày `2026-12-29`: tag `v0.2.7`, artifact PyPI và image container

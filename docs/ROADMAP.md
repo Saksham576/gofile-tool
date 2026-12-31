@@ -54,6 +54,25 @@ Everything below merged on `main` after `0.2.5` and ships in this release:
   scanners inside `tools/dev.py check`, the owner-only resume journal, the `resumed:`
   output line, and the full documentation sync.
 
+### Unreleased on `main` after `0.2.7` (`0.2.8` in preparation)
+
+Nothing below is published: `0.2.7` is still the latest PyPI release, and this section is a record of what the
+`0.2.8` line contains so far. No date is claimed.
+
+- **`gft serve --mount DIR` (#199):** the local WebDAV gateway can be mounted as a directory through
+  `rclone mount`, with `--rclone-arg` for extra flags and `--dry-run` printing the exact argv. Deliberately a
+  wrapper over rclone rather than an in-tree FUSE driver: Gofile returns signed, expiring links and has no rename
+  or random write, so a POSIX filesystem would have to fake semantics. Refusals: `MOUNT_UNAVAILABLE` (no rclone),
+  `INVALID_INPUT` (non-WebDAV protocol, relative directory, or combined with `--serve-requests`), `UNSAFE_PATH`
+  (symlink or missing directory).
+- **Busy-port mapping (#200):** a taken port is now `INVALID_INPUT` with an actionable message instead of
+  `FILESYSTEM_ERROR` with filesystem advice; `--port 0` is named as the fix.
+- **Documentation:** §3 of the rclone guide covers `--mount` in both languages, the migration guide carries a
+  `0.2.7` → `0.2.8` entry, and the troubleshooting guide documents the busy-port behaviour.
+- **Contribution tiers:** `CONTRIBUTING.md` §5 now explains the `difficulty: starter` / `intermediate` / `advanced`
+  labels, and the backlog carries twelve new issues with acceptance criteria (#201–#212): three starter, six
+  intermediate, three advanced, including the workflow DSL (#208) and the MCP approval primitive (#209).
+
 ### Shipped in `0.2.7` (2026-12-29)
 
 These commits were promoted to a release on `2026-12-29`: tag `v0.2.7`, the PyPI artifact and the

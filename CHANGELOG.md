@@ -68,6 +68,19 @@ The `0.2.3 beta thử nghiệm 1`–`5` entries are the experimental betas that 
   `CONTRIBUTING.md` documents the `<id>+<login>@users.noreply.github.com` form plus `git config core.hooksPath
   .githooks`.
 
+### Documentation
+
+- **rclone guide §3:** `docs/guides/rclone.md` (and `.vi.md`) document `gft serve --mount` — the fixed argv, the
+  refusal table, why the mount is an rclone wrapper instead of an in-tree filesystem, and the fact that a
+  real-rclone mount in CI is still open (#206).
+- **Migration and troubleshooting:** the migration guide gains a `0.2.7` → `0.2.8` entry (new flags, the
+  `--dry-run` scope, and the busy-port error-code change), and the troubleshooting guide documents the busy-port
+  behaviour with its `--port 0` fix.
+- **Contribution tiers:** `CONTRIBUTING.md` §5 explains the `difficulty: starter` / `intermediate` / `advanced`
+  labels and how to pick one; twelve issues (#201–#212) carry acceptance criteria and the files to touch.
+- **Stale claim removed:** the Vietnamese README said `gft queue` does not accept `--json`, which contradicted
+  `docs/reference/cli.md` §2 and the runtime (queue prints the v1 envelope under `--json`).
+
 ### Fixed
 
 - **A taken port is no longer reported as a filesystem failure.** `gft serve`, `gft webui`, and `gft mcp` binding a
