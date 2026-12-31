@@ -6,18 +6,23 @@ from unittest.mock import Mock
 
 import pytest
 
-from gofile_tool import GofileError
+from gofile_tool import GofileError, diagnostics
 from gofile_tool.cli import engine
 from gofile_tool.diagnostics import export_report, local_report
+
+
+@pytest.fixture
+def rclone_present(monkeypatch):
+    """Pin the `RCLONE` check (issue #202) so these assertions stay host-independent."""
+    monkeypatch.setattr(diagnostics.shutil, "which", lambda name: "/usr/bin/rclone")
 
 
 @pytest.mark.parametrize(
     "proxy", [None, "http://user:SECRET@localhost:1234", "socks5h://host", "https://host"]
 )
-def test_safe_allowlist(tmp_path, proxy):
+def test_safe_allowlist(tmp_path, proxy, rclone_present):
     report = local_report(str(tmp_path), proxy=proxy)
-    # RCLONE depends on whether the host has rclone installed (issue #202).
-    assert all(c["status"] == "ok" for c in report["checks"] if c["code"] != "RCLONE")
+    assert all(c["status"] == "ok" for c in report["checks"])
     assert "SECRET" not in json.dumps(report)
     assert str(tmp_path) not in json.dumps(report)
     assert report["network_access"] is report["credential_access"] is report["telemetry"] is False
@@ -35,13 +40,13 @@ def test_safe_allowlist(tmp_path, proxy):
         "http://[broken",
     ],
 )
-def test_bad_proxy_never_echoed(tmp_path, proxy):
+def test_bad_proxy_never_echoed(tmp_path, proxy, rclone_present):
     report = local_report(str(tmp_path / "missing"), proxy=proxy, sandbox=False)
     assert all(
         c["status"] == "warning"
         for c in report["checks"]
-        # Engine health and platform support are independent of the proxy under test
-        # (PR #101, then PLATFORM_SUPPORT in #94 phase 0).
+        # Engine health, platform support and the rclone lookup are independent of the
+        # proxy under test (PR #101, PLATFORM_SUPPORT in #94 phase 0, RCLONE in #202).
         if c["code"] not in ("TOKEN_PROVIDER", "PLATFORM_SUPPORT", "RCLONE")
     )
     assert "SECRET" not in json.dumps(report)

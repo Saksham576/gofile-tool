@@ -58,9 +58,7 @@ rclone copy ./local gfile-dav:
 - The gateway is a local process, not a daemon: keep it running for the duration of the rclone job.
 - `--auth-mode quickjs|browser|api` controls how the gateway itself authenticates to Gofile; see the [troubleshooting guide](troubleshooting.md), section 3.
 
-Pick the official backend (direction 1) for day-to-day file access; pick `gft serve` (direction 2) when you need rclone's sync engine against other cloud services.
-
-- Not sure rclone is installed? `gft doctor --local --json` reports an `RCLONE` check: `ok` with the resolved path when `rclone` is on `PATH`, `warning` with the install link when it is not. It only looks the binary up; it never runs it.
+- Not sure rclone is installed? `gft doctor --local --json` reports an `RCLONE` check: `ok` when `rclone` is on `PATH`, `warning` with the install link when it is not. It only looks the binary up, it never runs it, and it reports presence rather than the resolved path so the report stays safe to paste into an issue. `gft doctor --local --fix-plan` then lists the install commands.
 
 ## 3. `gft serve --mount`: one command when you just want a directory
 

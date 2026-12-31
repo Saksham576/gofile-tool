@@ -70,7 +70,8 @@ FIX_COMMANDS: dict[str, tuple[str, ...]] = {
         "gft env --json",
     ),
     "RCLONE": (
-        "https://rclone.org/install/",
+        "brew install rclone",
+        "curl https://rclone.org/install.sh | sudo bash",
         "gft serve CONTENT_ID --protocol webdav",
     ),
 }
@@ -146,19 +147,21 @@ def local_report(
         }
     )
     # `serve --mount` shells out to rclone; report its absence here, where the
-    # operator is already looking, instead of at mount time. `which` only:
-    # never run rclone, so the report stays offline.
+    # operator is already looking, instead of at mount time. `which` only: never
+    # run rclone, so the report stays offline. The resolved path is deliberately
+    # not part of the payload — a path under a home directory would make the
+    # report unsafe to paste into an issue, and `command -v rclone` answers it.
     try:
-        rclone_path = shutil.which("rclone")
+        found = shutil.which("rclone") is not None
     except Exception:  # noqa: BLE001  # a failed lookup must degrade to a warning, not crash
-        rclone_path = None
+        found = False
     checks.append(
         {
             "code": "RCLONE",
-            "status": "ok" if rclone_path else "warning",
+            "status": "ok" if found else "warning",
             "remediation": (
-                f"rclone found at {rclone_path}; `gft serve --mount` can use it."
-                if rclone_path
+                "rclone is on PATH; `gft serve --mount DIR` can mount the WebDAV gateway."
+                if found
                 else "Install rclone (https://rclone.org/install/) for `gft serve --mount`, "
                 "or use `gft serve --protocol webdav` with any WebDAV client."
             ),

@@ -87,6 +87,9 @@ def test_platform_support_check_warns_on_an_unsupported_platform(monkeypatch):
     import sys as _sys
 
     monkeypatch.setattr(_sys, "platform", "win32")
+    # `shutil.which` reads `sys.platform` too and would reach for `_winapi` on Linux;
+    # pin it so the test asserts the platform check, not the host's PATH.
+    monkeypatch.setattr(diagnostics.shutil, "which", lambda name: None)
     report = local_report(".")
     check = next(c for c in report["checks"] if c["code"] == "PLATFORM_SUPPORT")
     assert check["status"] == "warning"
@@ -140,7 +143,10 @@ def test_rclone_check_ok_when_rclone_on_path(monkeypatch: pytest.MonkeyPatch) ->
     )
     check = next(c for c in local_report(".")["checks"] if c["code"] == "RCLONE")
     assert check["status"] == "ok"
-    assert "/usr/bin/rclone" in check["remediation"]
+    assert "rclone is on PATH" in check["remediation"]
+    # The report is meant to be pasteable: a binary path under a home directory would
+    # leak the operator's layout, so the check reports presence only.
+    assert "/usr/bin/rclone" not in check["remediation"]
 
 
 def test_rclone_check_warns_and_fix_plan_when_rclone_missing(
@@ -152,8 +158,10 @@ def test_rclone_check_warns_and_fix_plan_when_rclone_missing(
     assert check["status"] == "warning"
     assert "rclone.org/install" in check["remediation"]
     entry = next(e for e in diagnostics.fix_plan(report) if e["code"] == "RCLONE")
-    assert "https://rclone.org/install/" in entry["commands"]
+    assert "brew install rclone" in entry["commands"]
     assert any("--protocol webdav" in command for command in entry["commands"])
+    # A plan is a list of runnable commands, not links: the guide keeps the install page.
+    assert not any(command.startswith("http") for command in entry["commands"])
 
 
 def test_rclone_check_warns_when_lookup_fails(monkeypatch: pytest.MonkeyPatch) -> None:

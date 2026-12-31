@@ -58,9 +58,7 @@ rclone copy ./local gfile-dav:
 - Gateway là tiến trình cục bộ, không phải daemon: giữ nó chạy trong suốt thời gian job rclone chạy.
 - `--auth-mode quickjs|browser|api` quyết định gateway tự xác thực với Gofile thế nào; xem [hướng dẫn xử lý sự cố](troubleshooting.md), mục 3.
 
-Chọn backend chính thức (hướng 1) cho truy cập file hằng ngày; chọn `gft serve` (hướng 2) khi bạn cần engine sync của rclone với các dịch vụ cloud khác.
-
-- Chưa chắc rclone đã cài? `gft doctor --local --json` báo kiểm tra `RCLONE`: `ok` kèm đường dẫn tìm được khi `rclone` có trên `PATH`, `warning` kèm link cài đặt khi không có. Nó chỉ tra binary, không bao giờ chạy nó.
+- Chưa chắc rclone đã cài? `gft doctor --local --json` báo kiểm tra `RCLONE`: `ok` khi `rclone` có trên `PATH`, `warning` kèm link cài đặt khi không có. Nó chỉ tra binary, không bao giờ chạy nó, và chỉ báo có/không thay vì đường dẫn tìm được, nhờ vậy báo cáo vẫn dán vào issue được. `gft doctor --local --fix-plan` sau đó liệt kê các lệnh cài đặt.
 
 ## 3. `gft serve --mount`: một lệnh khi bạn chỉ muốn có một thư mục
 
