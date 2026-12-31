@@ -6,6 +6,7 @@ Hai công cụ, hai hướng — chọn hướng hợp với quy trình của b�
 | --- | --- |
 | Backend Gofile chính thức của rclone | Bạn sống trong rclone và muốn Gofile như một remote thêm (copy, sync, mount) |
 | `gft serve` làm endpoint WebDAV / S3 cho rclone | Bạn muốn đồng bộ nội dung Gofile với các dịch vụ khác của rclone mà không tải về trước |
+| `gft serve --mount DIR` | Bạn chỉ muốn nội dung hiện ra như thư mục cục bộ, và đồng ý cài `rclone` |
 
 ## 1. Backend Gofile chính thức của rclone
 
@@ -57,4 +58,43 @@ rclone copy ./local gfile-dav:
 - Gateway là tiến trình cục bộ, không phải daemon: giữ nó chạy trong suốt thời gian job rclone chạy.
 - `--auth-mode quickjs|browser|api` quyết định gateway tự xác thực với Gofile thế nào; xem [hướng dẫn xử lý sự cố](troubleshooting.md), mục 3.
 
-Chọn backend chính thức (hướng 1) cho truy cập file hằng ngày; chọn `gft serve` (hướng 2) khi bạn cần engine sync của rclone với các dịch vụ cloud khác.
+## 3. `gft serve --mount`: một lệnh khi bạn chỉ muốn có một thư mục
+
+`0.2.8` thêm `--mount DIR` cho `gft serve`: lệnh dựng gateway WebDAV, mount nó bằng rclone và giữ foreground cho
+tới khi rclone thoát — tức là quy trình hai terminal ở mục 2 gộp thành một lệnh.
+
+```bash
+# Mount nội dung của bạn tại /mnt/gofile rồi dùng như một thư mục bình thường:
+gft serve CONTENT_ID --protocol webdav --mount /mnt/gofile --token-file ./acc1.token --auth-mode quickjs
+
+# Xem đúng lệnh rclone sẽ chạy mà không mount gì:
+gft serve CONTENT_ID --protocol webdav --mount /mnt/gofile --dry-run --json
+
+# Truyền cờ cho rclone (lặp lại được):
+gft serve CONTENT_ID --protocol webdav --mount /mnt/gofile \
+  --rclone-arg=--dir-cache-time=30s --rclone-arg=--vfs-cache-max-size=2G
+```
+
+Argv cố định và kiểm tra được:
+
+```
+rclone mount :webdav: /mnt/gofile --webdav-url http://127.0.0.1:<port>/ --vfs-cache-mode writes [--rclone-arg …]
+```
+
+| Tình huống | Kết quả |
+| --- | --- |
+| Máy chưa cài `rclone` | `MOUNT_UNAVAILABLE` trước khi mount bất cứ thứ gì; `--dry-run` vẫn in argv và báo `rclone_path: null` |
+| `--protocol http` hoặc `s3`, thư mục tương đối, hoặc kèm `--serve-requests` | `INVALID_INPUT` |
+| Thư mục là symlink hoặc không tồn tại | `UNSAFE_PATH` |
+| rclone thoát | gateway tắt theo, envelope báo `rclone_exit` (khác 0 thì `ok: false`) |
+
+- Vì sao đây là wrapper chứ không phải filesystem tự viết: Gofile trả link tải có chữ ký và hết hạn, không có
+  rename hay ghi ngẫu nhiên, nên một filesystem POSIX sẽ phải bịa ra semantics mà tầng VFS của rclone đã mô hình
+  hoá trung thực. Mount thừa hưởng luật cache của rclone — đọc là range request, ghi đi qua
+  `--vfs-cache-mode writes`.
+- `--mount` cần `--protocol webdav`; dùng mục 2 (`--protocol s3`) khi bạn thực sự muốn một endpoint S3.
+- Đã kiểm chứng trong repo: mã từ chối và argv của `--dry-run` có test riêng
+  (`tests/unit/cli/test_command_handlers.py`), đường mount được chạy với rclone giả. Mount bằng rclone thật trong
+  CI vẫn còn mở — theo dõi ở issue #206.
+
+Chọn backend chính thức (hướng 1) cho truy cập file hằng ngày; chọn `gft serve` (hướng 2) khi bạn cần engine sync của rclone với các dịch vụ cloud khác; chọn `--mount` (hướng 3) khi muốn nội dung hiện ra như một thư mục cục bộ mà không phải tự viết `rclone config`.

@@ -1,10 +1,33 @@
-# Hướng dẫn di chuyển (`0.1.0` → `0.2.7`)
+# Hướng dẫn di chuyển (`0.1.0` → `0.2.8`)
 
 ## Thay đổi tương thích trong `0.2.5`
 
 Phiên bản `0.2.5` nâng mức Python tối thiểu toàn dự án từ 3.9 lên 3.11 và chuyển MCP SDK tùy chọn từ 2.3.x sang 2.4.x. Môi trường Python 3.9/3.10 cần tiếp tục dùng bản tương thích trước đó; đây là thay đổi breaking về chính sách hỗ trợ, không chỉ là cập nhật dependency trong suốt. Toàn bộ bộ test MCP đã pass với SDK 2.4.0; full test suite cũng pass trên Linux/Python 3.11, 3.12, 3.13 và 3.14; `tools/dev.py check` pass trên Python 3.13 với coverage statement/branch 100%. Build wheel/sdist, kiểm vệ sinh archive, `twine check`, parity hai build đã chuẩn hóa, smoke-test wheel cài sạch, tạo SBOM CycloneDX và xác minh checksum đều pass local. Provenance, SBOM và checksum SHA-256 đi cùng GitHub Release `v0.2.5`; việc publish qua PyPI Trusted Publishing.
 
 ---
+
+## `0.2.7` → `0.2.8`
+
+Không có thay đổi tương thích với script đang chạy: `0.2.8` thêm một cặp cờ tuỳ chọn và sửa một cách phân loại
+lỗi. Không lệnh nào bạn đang dùng đổi ý nghĩa.
+
+Bề mặt mới:
+
+- `gft serve CONTENT_ID --protocol webdav --mount DIR` — mount gateway WebDAV cục bộ qua `rclone mount` và giữ
+  foreground cho tới khi rclone thoát. Cần `rclone` trong `PATH` (thiếu thì `MOUNT_UNAVAILABLE`), cần
+  `--protocol webdav`, thư mục phải là đường dẫn tuyệt đối đã tồn tại và không phải symlink, và không kết hợp
+  được với `--serve-requests`. `--rclone-arg` nối thêm cờ vào argv của rclone; `--dry-run` in argv đó kèm
+  `rclone_path` và không mount gì.
+- `--dry-run` giờ được chấp nhận cho `serve --mount` (trước đây mọi dạng `serve` đều bị từ chối). Câu báo lỗi
+  chung đã nêu cách viết mới: `--dry-run requires upload, download, batch, sync, pack-heal, or serve --mount`.
+
+Thay đổi hành vi cần biết:
+
+- Cổng cục bộ đang bị chiếm giờ trả `INVALID_INPUT` với `Address already in use: another process holds that port;
+  pass --port 0 for an ephemeral port or choose a free port`, thay cho
+  `FILESYSTEM_ERROR: Filesystem operation failed: Address already in use`. Nếu bạn đang so khớp mã cũ cho lỗi bind
+  của `gft serve` / `gft webui` / `gft mcp`, hãy so khớp `INVALID_INPUT` cùng message, hoặc chỉ cần truyền
+  `--port 0`. Exit code vẫn là `2` trong cả hai trường hợp.
 
 ## `0.2.6` → `0.2.7`
 
